@@ -1,0 +1,311 @@
+<!DOCTYPE html> <html>
+    <head>
+        <title>Fila de Atendimento</title>
+        <link href="https://cdn.boxicons.com/3.0.8/fonts/basic/boxicons.min.css" rel="stylesheet">
+    </head>
+    <style>
+        body{
+            font-family: Arial, Helvetica, sans-serif;
+            background: #1e1e2f;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            padding: 40px;
+            font-weight: bolder;
+        }
+        .container{
+            background: #2f2f48;
+            padding: 25px;
+            border-radius: 12px;
+            width: 640px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+        h2, h3{
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        label{
+            font-size: 16px;
+            color: #ccc;
+        }
+        input[type="text"]{
+            width: 95%;
+            padding: 16px;
+            margin-top: 5px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            border: none;
+            outline: none;
+            background: #1e1e2f;
+            color: #fff;
+        }
+        input[type="radio"]{ 
+            margin-right: 5px;
+        }
+        button{
+            width: 100%;
+            padding: 10px;
+            background: #752bff;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        button:hover{
+            background: #571bc7;
+            cursor: pointer;
+        }
+        hr{
+            border: 1px solid #444;
+            margin: 20px 0;
+        }
+        #fila{
+            padding-left: 0px;
+        }
+        li{
+            background: #1e1e2f;
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        li span{
+            flex-grow: 1;
+        }
+        .checkbox{
+            margin-left: 10px;
+            transform: scale(1.2);
+        }
+        .checkbox:hover{
+            cursor: pointer;
+        }
+        .bx-trash-x{
+            margin-left: 10px;
+            color: #aaa;
+            transition: 0.2s;
+        }
+        .bx-trash-x:hover{
+            color: red;
+            cursor: pointer;
+        }
+        #contador{
+            font-weight: bold;
+            color: #752bff;
+        }
+        .header-lista{
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 10px;
+            margin-bottom: 5px;
+            font-size: 12px;
+            color: #aaa;
+            border-bottom: 1px solid #444;
+        }
+        .col-nome{
+            flex: 1;
+        }
+        .col-check{
+            width: 90px;
+            text-align: center;
+        }
+        .col-remove{
+            width: 80px;
+            text-align: center;
+        }
+        li{
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+        }
+        .nome-item{
+            flex: 1;
+        }
+        .checkbox{
+            width: 90px;
+            text-align: center;
+        }
+        .remove-btn{
+            width: 80px;
+            text-align: center;
+        }
+        .tipo{
+            margin-bottom: 15px;
+        }
+        .tcc{
+            background: #3b82f6;
+        }
+        .extensao{
+            background: #10b981;
+        }
+        .atendido{
+            background: #555 !important;
+            color: #ccc !important;
+        }
+        li.atendido{
+            background: #2a2a2a;
+        }
+        .riscado{
+            text-decoration: line-through;
+        }
+        .col-nome{
+            flex: 1;
+        }
+        .nome-item{
+            width: 10px;
+        }
+        .col-tipo{
+            width: 260px;
+            text-align: center;
+        }
+        .tipo-item{
+            width: 120px;
+            text-align: center;
+        }
+        .col-check{
+            width: 150px;
+            text-align: center;
+        }
+        .checkbox{
+            width: 130px;
+            text-align: center;
+        }
+        .col-remove, .remove-btn{
+            width: 80px;
+            text-align: center;
+        }
+        .tcc-item{
+            background: #1e3a8a;
+        }
+        .extensao-item{
+            background: #752bff;
+        }
+        .atendido{
+            background: #3a3a3a !important;
+            color: #bbb;
+        }
+    </style>
+    <body>
+        <div class="container">
+            <h2>Fila de Atendimento</h2>
+            <label>Nome*:</label><br><br>
+            <input type="text" id="nomeAluno" placeholder="Digite o nome"><br><br>
+            <div class="tipo">
+                <label>Tipo:</label><br><br>
+                <input type="radio" id="tcc" name="tipoOrientacao" value="TCC" checked>
+                <label for="tcc">TCC</label><br><br>
+                <input type="radio" id="extensao" name="tipoOrientacao" value="Extensão">
+                <label for="extensao">Extensão</label><br><br>
+            </div>
+            <button onclick="incluirNaFila()">Incluir</button>
+            <hr><br>
+            <!--<h3>Fila:</h3>-->
+            <label for="fila">Quantidade: <span id="contador">0</span> </label>
+            <br><br><br>
+            <div class="header-lista">
+                <span class="col-nome">NOME</span>
+                <span class="col-tipo">TIPO</span>
+                <span class="col-check">ATENDIDO</span>
+                <span class="col-remove">REMOVER</span>
+            </div>
+            <ol id="fila"></ol>
+        </div>
+    </body>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            carregarFila();
+            atualizarContador();
+        });
+        function salvarFila() {
+            const lista = [];
+            const itens = document.querySelectorAll("#fila li");
+
+            itens.forEach(item => {
+                lista.push({
+                    nome: item.querySelector(".nome-item").textContent,
+                    tipo: item.querySelector(".tipo-item").textContent,
+                    atendido: item.classList.contains("atendido")
+                });
+            });
+
+            localStorage.setItem("fila", JSON.stringify(lista));
+        }
+        function carregarFila() {
+            const dados = localStorage.getItem("fila");
+            if (!dados) return;
+
+            const lista = JSON.parse(dados);
+
+            lista.forEach(pessoa => {
+                incluirNaFila(pessoa.nome, pessoa.tipo, pessoa.atendido);
+            });
+        }
+        function atualizarContador() {
+            var total = document.getElementById("fila").children.length;
+            document.getElementById("contador").textContent = total;
+        }
+        function incluirNaFila(nomeParam, tipoParam, atendidoParam){
+            var nome = nomeParam || document.getElementById("nomeAluno").value.toUpperCase();
+            var tipoSelecionado = document.querySelector('input[name="tipoOrientacao"]:checked');
+            var tipo = tipoParam || (tipoSelecionado ? tipoSelecionado.value : "");
+            if (nome == "") {
+                alert("Por favor, digite o nome do aluno!");
+                return;
+            }
+            var item = document.createElement("li");
+            var spanNome = document.createElement("span");
+            spanNome.className = "nome-item";
+            spanNome.textContent = nome;
+            var spanTipo = document.createElement("span");
+            spanTipo.className = "tipo-item";
+            spanTipo.textContent = tipo;
+            if (tipo === "TCC"){
+                item.classList.add("tcc-item");
+            } else {
+                item.classList.add("extensao-item");
+            }
+            var checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.className = "checkbox";
+            var btnExcluir = document.createElement("i");
+            btnExcluir.className = "bx bx-trash-x remove-btn";
+
+            if (atendidoParam) {
+                checkbox.checked = true;
+                spanNome.classList.add("riscado");
+                btnExcluir.classList.add("riscado");
+                item.classList.add("atendido");
+            }
+            checkbox.addEventListener("change", function(){
+                if (this.checked){
+                    spanNome.classList.add("riscado");
+                    btnExcluir.classList.add("riscado");
+                    item.classList.add("atendido");
+                } else {
+                    spanNome.classList.remove("riscado");
+                    btnExcluir.classList.remove("riscado");
+                    item.classList.remove("atendido");
+                }
+                salvarFila();
+            });
+            btnExcluir.onclick = function() {
+                item.remove();
+                atualizarContador();
+                salvarFila();
+            };
+            item.appendChild(spanNome);
+            item.appendChild(spanTipo);
+            item.appendChild(checkbox);
+            item.appendChild(btnExcluir);
+            document.getElementById("fila").appendChild(item);
+            document.getElementById("nomeAluno").value = "";
+            document.getElementById("nomeAluno").focus();
+            atualizarContador();
+            salvarFila();
+        }
+    </script>
+</html>
